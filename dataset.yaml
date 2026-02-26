@@ -1,0 +1,6 @@
+train: /home/politikos/radiata/data_end/train/images
+val: /home/politikos/radiata/data_end/val/images
+test: /home/politikos/radiata/data_end/test/images
+
+nc: 8
+names: ['P. Oyster', 'White_box']
