@@ -1,121 +1,178 @@
-# YOLO Training, Tracking & Video Analytics Repository
+# Underwater Oyster Detection and Tracking
 
-## Overview
+## Study Background
 
-This repository contains a YOLO workflow** for **oyster detection from underwater video surveys**.
+This repository accompanies the study:
 
-It supports:
-1. **Training a YOLO model**
-2. **Running object detection + tracking on underwater videos**
-3. **Post-processing detections for size estimation, abundance, and rates**
+AI-based automated monitoring of the invasive pearl oyster (Pinctada radiata) in the Aegean-eastern Mediterranean Sea using underwater surveys.
+
+
+Correspondence: Dimitris Politikos (dimpolitik@gmail.com)
+
+### Abstract
+
+This repo supports a proof-of-concept AI-based framework for monitoring the invasive pearl oyster Pinctada radiata using in situ underwater video surveys from the Southern Evoikos Gulf, Greece. The workflow combines YOLOv11 object detection, ByteTrack multi-object tracking, and image-based morphometric estimation to extract oyster abundance and size-related metrics from underwater imagery. The dataset includes material used to train, test, and evaluate the automated detection, tracking, and morphometric analysis pipeline under heterogeneous benthic field conditions.
+
+## Data and Model Access
+
+The model weights and related study data are archived on Zenodo.
+
+- DOI: https://doi.org/10.5281/zenodo.20558746
+
+## End-to-end workflow
+
+1. Running video detection + ByteTrack ID tracking
+2. Estimating oyster size, weight, and detection rates from exported metadata
+3. Training demo a YOLO model for oyster detection
 
 <p align="center">
-  <img src="oyster.jpg" width="800">
+  <img src="oyster.jpg" width="800" alt="Underwater oyster survey frame">
 </p>
 
----
+## Project Files
 
-## Repository Structure
+Current main files in this repository:
 
-```text
-.
+- **oyster_detection_training.py**: train, validate, and run prediction with Ultralytics YOLO
+- **oyster_tracking.py**: track oysters in video and export annotated outputs + CSV metadata
+- **oyster_size_weight_analytics.py**: convert tracking metadata into size, weight, and rate analytics
+- **dataset.yaml**: YOLO dataset configuration
+- **best.pt**: trained YOLO weights for inference/testing
+- **Video1.mov**: sample input video
+- **requirements.txt**: Python dependencies
 
-├── oyster_detection_training.py        # YOLO training + validation + prediction
-├── oyster_tracking.py                  # Video inference + object tracking + metadata export
-├── oyster_size_weight_analytics.py     # Size estimation, statistics, and plots
-├── requirements.txt                    # Python dependencies
-├── README.md                           # Project documentation
-```
+## Quick Start
 
----
+### 1. Install dependencies
 
-## Trained YOLO model & Test Videos
-
-The trained model and two sample underwater videos are included for **testing** of the tracking pipeline:
-- **`best.pt`**
-- **`Video1.mov`**
-
-These can be used directly with `tracking.py` to:
-- Verify model performance
-- Check tracking stability (ID persistence)
-- Validate oyster counts and size estimates
-
-The files can be found [here](https://drive.google.com/drive/folders/1HTfOBqMBD0nfqikrCckFE_zD34JN1SFf?usp=sharing).
-
-Example:
 ```bash
-python tracking.py
+python -m pip install -r requirements.txt
 ```
 
-Update the `video_name` variable inside `tracking.py` to switch between videos.
+### 2. Run tracking on sample video
 
----
+Before running, edit the defaults in oyster_tracking.py to match your machine:
 
-## Scripts Overview
+- model_path = "/home/politikos/radiata/runs/detect/radiata-1280/weights/best.pt"
+- video_name = "Video1.mov"
 
-### 1. `oyster_detetction_training.py` — Model Training
+These are example paths/names from the study environment and should be changed if your model or video is in a different location.
 
-Trains a YOLO model using **Ultralytics YOLO**, validates it, and runs predictions for visual inspection.
-
-**What it does:**
-- Prints available CUDA devices
-- Trains YOLO using a dataset YAML
-- Validates on train and test splits
-- Runs predictions on a test image folder
-
-**Typical use:**
-```bash
-python royster_detetction_training.py
-```
-
----
-
-### 2. `oyster_tracking.py` — Underwater Video Tracking
-
-Runs inference on underwater survey videos using a trained YOLO model and **ByteTrack**, then:
-
-- Assigns persistent IDs to detected oysters
-- Draws bounding boxes and track IDs
-- Counts cumulative unique oysters
-- Saves:
-  - Annotated output video
-  - Periodic frames for QA/QC
-  - CSV metadata with per-frame detections
-
-**Outputs:**
-- `out_<video_name>.mov`
-- `frames_<video_name>/`
-- `metadata_<video_name>.csv`
-
-**Run:**
 ```bash
 python oyster_tracking.py
 ```
 
----
-
-### 3. `oyster_size_weight_analytics.py` — Oyster Size & Abundance Analysis
-
-Processes metadata produced by `oyster_tracking.py` to:
-
-- Estimate oyster size (mm) using a reference object (`White_box`)
-- Estimate oyster weight from size
-- Generate size and weight distributions
-- Compute cumulative oyster counts over time
-- Estimate detection rates (oysters / second)
-
-**Outputs include:**
-- Excel size tables
-- Distribution plots
-- Cumulative detection curves
-
-**Run:**
-```bash
-python oyster_size_weight_analytics.py.py
-```
-
-## Installation
+### 3. Run analytics on exported CSV
 
 ```bash
-pip install -r requirements.txt
+python oyster_size_weight_analytics.py
 ```
+
+## Script Details
+
+### oyster_detection_training.py
+
+Purpose:
+- Trains YOLO on your dataset
+- Runs validation on train/test splits
+- Runs prediction on an image folder for visual inspection
+
+Important configuration inside script:
+- MODEL_PATH
+- DATA_YAML
+- RUN_NAME
+- PREDICT_SOURCE
+- IMG_SIZE, EPOCHS, BATCH_SIZE
+
+Run:
+
+```bash
+python oyster_detection_training.py
+```
+
+### oyster_tracking.py
+
+Purpose:
+- Runs YOLO inference on video frames
+- Uses ByteTrack for persistent object IDs
+- Draws bounding boxes and ID labels
+- Exports detection metadata for downstream analytics
+
+Key behavior:
+- Rows with track IDs that appear 10 times or fewer are filtered out before CSV export
+
+Important configuration inside script (main function):
+- model_path
+- video_name
+- device
+- conf
+- imgsz
+
+Important:
+- model_path and video_name are hard-coded defaults in main(). Update both values before running on your own files.
+
+Outputs:
+- out_<video_name>
+- frames_<video_name>/
+- metadata_<video_name>.csv
+
+Run:
+
+```bash
+python oyster_tracking.py
+```
+
+### oyster_size_weight_analytics.py
+
+Purpose:
+- Reads tracking CSV
+- Uses White_box as size reference to compute mm-per-pixel
+- Estimates oyster sizes and derived weights
+- Builds cumulative unique-oyster curve and interval detection rates
+
+Important configuration inside script:
+- CSV_PATH
+- FPS
+- INTERVAL_SEC
+- WHITE_BOX_REAL_SIZE_MM
+- OYSTER_CLASS and REFERENCE_CLASS
+
+Typical outputs:
+- oyster_sizes_mm_<csv_name>.xlsx
+- length_weight_dist_<csv_name>.png
+- cum_test.csv
+- <INTERVAL_SEC>_secs_cumulative_oysters_vs_time_<csv_name>.png
+
+Run:
+
+```bash
+python oyster_size_weight_analytics.py
+```
+
+## Expected Metadata CSV Format
+
+The analytics script expects these columns:
+
+- ID
+- class
+- frame_progress
+- width
+- height
+
+Note:
+- The tracking exporter currently writes frame_idx as the frame column name.
+- If needed, rename frame_idx to frame_progress before running analytics, or update the analytics loader to accept both names.
+
+## Environment Notes
+
+- GPU is optional but recommended for speed.
+- Training script is configured for CUDA and may need edits for your machine.
+- Some paths are currently absolute in scripts and should be updated for your environment.
+
+## Troubleshooting
+
+- Could not open video: confirm Video1.mov path and filename.
+- Model load error: verify best.pt or MODEL_PATH exists.
+- Empty oyster analytics: confirm CSV has Pearl_oyster and White_box detections.
+- Column mismatch in analytics: check frame_progress vs frame_idx naming.
+

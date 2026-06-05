@@ -30,13 +30,7 @@ from ultralytics import YOLO
 # If you trained with these classes, keep them aligned with your training config.
 CLASS_NAMES = [
     "Pearl_oyster",
-    "Seagrass",
-    "Rocks",
-    "Brick",
-    "Sea_urchin",
-    "White_box",
-    "Sponge",
-    "Lead",
+    "White_box"
 ]
 
 # Visual settings
@@ -426,7 +420,7 @@ def main() -> None:
     setup_logger(logging.INFO)
 
     model_path = "/home/politikos/radiata/runs/detect/radiata-1280/weights/best.pt"
-    video_name = "Video2.mov"
+    video_name = "Video1.mov"
 
     rows, cumulative_counts, output_video, frames_dir = process_video(
         video_path=video_name,
@@ -438,10 +432,12 @@ def main() -> None:
         save_frames=True,
     )
 
+    id_counts = summarize_id_counts(rows)
+    rows = [r for r in rows if id_counts[r.track_id] > 10]
+
     csv_path = Path(video_name).with_name(f"metadata_{Path(video_name).name}.csv")
     write_csv(rows, csv_path)
 
-    id_counts = summarize_id_counts(rows)
     logging.info("Wrote CSV: %s", csv_path)
     logging.info("Wrote video: %s", output_video)
     logging.info("Saved frames in: %s", frames_dir)
