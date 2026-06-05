@@ -169,6 +169,54 @@ Note:
 - Training script is configured for CUDA and may need edits for your machine.
 - Some paths are currently absolute in scripts and should be updated for your environment.
 
+## Software and Package Citations
+
+To support methodological transparency and reproducibility, cite both software frameworks and core libraries used by the scripts.
+
+### Packages used in this repository
+
+- Python (3.x runtime)
+- ultralytics (YOLO)
+- torch (PyTorch)
+- supervision
+- opencv-python (cv2)
+- numpy
+- pandas
+- matplotlib
+- PyYAML
+- mlflow
+
+### Method-level software attribution
+
+- Object detection: YOLO (Ultralytics implementation)
+- Multi-object tracking: ByteTrack
+- Video I/O and annotation primitives: OpenCV
+- Numerical and tabular analysis: NumPy and pandas
+- Plot generation: Matplotlib
+
+### Suggested manuscript text
+
+The automated analysis pipeline was implemented in Python and used Ultralytics YOLO for object detection, ByteTrack for multi-object tracking, OpenCV for video processing and annotation, and NumPy/pandas/Matplotlib for numerical analysis and visualization. The workflow and model/data artifacts are available in this repository and on Zenodo (DOI: https://doi.org/10.5281/zenodo.20558746).
+
+### Suggested software references
+
+Use the following references (or journal-required style equivalents):
+
+1. Ultralytics YOLO repository: https://github.com/ultralytics/ultralytics
+2. Zhang Y, Sun P, Jiang Y, et al. ByteTrack: Multi-Object Tracking by Associating Every Detection Box. In: Proceedings of ECCV 2022.
+3. Bradski G. The OpenCV Library. Dr. Dobb's Journal of Software Tools. 2000.
+4. Paszke A, Gross S, Massa F, et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. In: NeurIPS. 2019.
+5. Harris CR, Millman KJ, van der Walt SJ, et al. Array programming with NumPy. Nature. 2020;585:357-362.
+6. McKinney W. Data Structures for Statistical Computing in Python. In: Proceedings of the 9th Python in Science Conference. 2010.
+7. Hunter JD. Matplotlib: A 2D Graphics Environment. Computing in Science and Engineering. 2007;9(3):90-95.
+8. Roboflow Supervision documentation/repository: https://github.com/roboflow/supervision
+9. MLflow documentation/repository: https://mlflow.org/ and https://github.com/mlflow/mlflow
+10. PyYAML documentation/repository: https://pyyaml.org/ and https://github.com/yaml/pyyaml
+
+### Reproducibility note
+
+For final submission, include exact package versions from your run environment (for example with pip freeze) in supplementary materials or a reproducibility appendix.
+
 ## Troubleshooting
 
 - Could not open video: confirm Video1.mov path and filename.
