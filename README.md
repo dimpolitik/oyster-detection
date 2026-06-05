@@ -34,7 +34,6 @@ It supports:
 The trained model and two sample underwater videos are included for **testing** of the tracking pipeline:
 - **`best.pt`**
 - **`Video1.mov`**
-- **`Video2.mov`**
 
 These can be used directly with `tracking.py` to:
 - Verify model performance
