@@ -40,7 +40,7 @@ These can be used directly with `tracking.py` to:
 - Check tracking stability (ID persistence)
 - Validate oyster counts and size estimates
 
-The three files can be found [here](https://drive.google.com/drive/folders/1HTfOBqMBD0nfqikrCckFE_zD34JN1SFf?usp=sharing).
+The files can be found [here](https://drive.google.com/drive/folders/1HTfOBqMBD0nfqikrCckFE_zD34JN1SFf?usp=sharing).
 
 Example:
 ```bash
